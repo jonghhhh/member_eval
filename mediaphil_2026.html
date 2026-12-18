@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>매체철학 · 조원평가</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0b0f15; --surface:#141a23; --surface2:#1b2330; --border:#293446;
+  --text:#edf2f8; --dim:#8995a8; --accent:#51d1c8; --accent2:#82e4de;
+  --good:#31d17c; --warn:#ffb13b; --danger:#ff625f;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text)}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:
+radial-gradient(circle at 18% 5%,rgba(81,209,200,.055),transparent 35%),
+radial-gradient(circle at 88% 90%,rgba(143,168,255,.04),transparent 35%)}
+.wrap{width:min(900px,94vw);margin:0 auto;padding:30px 0 56px}
+.header{margin-bottom:20px}
+h1{margin:0;font-size:1.65rem;font-weight:900;letter-spacing:-.04em;
+background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub{margin-top:8px;color:var(--dim);font-size:.92rem;line-height:1.65}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;margin:12px 0;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.step{font:800 .72rem 'JetBrains Mono',monospace;color:var(--accent);margin-bottom:8px}
+label{display:block;font-weight:800;font-size:.9rem;margin:12px 0 7px}
+select,input{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px 13px;font:600 .92rem 'Noto Sans KR',sans-serif;outline:none}
+select:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(81,209,200,.08)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{color:var(--dim);font-size:.78rem;margin-top:7px;line-height:1.55}
+.peer{background:var(--surface2);border:1px solid var(--border);border-radius:13px;padding:15px;margin:10px 0}
+.peer-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:11px}
+.peer-name{font-weight:900;font-size:1.02rem}
+.chosen{font:800 .78rem 'JetBrains Mono',monospace;color:var(--accent);min-width:38px;text-align:right}
+.scores{display:grid;grid-template-columns:repeat(11,1fr);gap:5px}
+.score{border:1px solid var(--border);background:#10161f;color:var(--text);border-radius:8px;padding:9px 2px;font:700 .72rem 'JetBrains Mono',monospace;cursor:pointer}
+.score:hover{border-color:var(--accent)} .score.active{background:var(--accent);color:#07100f;border-color:var(--accent);font-weight:900}
+.legend{display:flex;justify-content:space-between;color:var(--dim);font-size:.72rem;margin-top:8px}
+.btn{width:100%;border:0;border-radius:11px;padding:14px 18px;font:900 .95rem 'Noto Sans KR',sans-serif;cursor:pointer;background:linear-gradient(135deg,var(--accent),#38bdb4);color:#07100f;margin-top:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.notice{padding:12px;border-radius:10px;background:rgba(81,209,200,.08);border:1px solid rgba(81,209,200,.25);font-size:.8rem;line-height:1.6;color:#cfeeed}
+.error{display:none;margin-top:10px;color:#ff9c99;font-size:.83rem;font-weight:700}
+.done{display:none;text-align:center;padding:36px 18px}
+.done h2{font-size:1.35rem;margin:0 0 8px} .done p{color:var(--dim);line-height:1.6}
+.badge{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(49,209,124,.12);color:#72e5a3;font-weight:800;font-size:.78rem;margin-bottom:14px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr} .scores{grid-template-columns:repeat(6,1fr)} .score{padding:10px 2px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>매체철학 · 조원평가</h1>
+    <div class="sub">조별과제에서 각 조원의 실제 기여도를 평가합니다. 본인을 포함한 같은 조 전원을 평가합니다.</div>
+  </div>
+
+  <div id="formArea">
+    <div class="card">
+      <div class="step">STEP 1 · 본인 확인</div>
+      <div class="grid2">
+        <div>
+          <label for="group">조</label>
+          <select id="group"><option value="">조를 선택하세요</option></select>
+        </div>
+        <div>
+          <label for="name">본인 이름</label>
+          <select id="name" disabled><option value="">먼저 조를 선택하세요</option></select>
+        </div>
+      </div>
+      <label for="studentId">학번</label>
+      <input id="studentId" inputmode="numeric" autocomplete="off" placeholder="예: 2025101234" maxlength="20">
+      <div class="hint">학번은 응답 식별과 중복 제출 정리에만 사용됩니다.</div>
+    </div>
+
+    <div class="card" id="ratingCard" style="display:none">
+      <div class="step">STEP 2 · 조원 기여도 평가</div>
+      <div class="notice">
+        <b>0점</b> 전혀 기여하지 않음 · <b>2.5점</b> 보통 수준 · <b>5점</b> 매우 크게 기여함<br>
+        본인을 포함한 모든 조원에 대해 0~5점을 0.5점 단위로 선택하세요.
+      </div>
+      <div id="peers"></div>
+    </div>
+
+    <div class="card" id="submitCard" style="display:none">
+      <div class="step">STEP 3 · 제출</div>
+      <div class="hint">모든 조원을 평가한 뒤 제출하세요. 같은 학번·이름·조로 다시 제출하면 이전 응답 대신 최신 응답을 사용하도록 서버에서 처리합니다.</div>
+      <button class="btn" id="submitBtn" onclick="submitEvaluation()">평가 제출</button>
+      <div class="error" id="error"></div>
+    </div>
+  </div>
+
+  <div class="card done" id="done">
+    <div class="badge">✓ 제출 완료</div>
+    <h2>조원평가가 제출되었습니다.</h2>
+    <p>응답해 주셔서 감사합니다.<br>창을 닫아도 됩니다.</p>
+  </div>
+</div>
+
+<script>
+// ① Google Apps Script를 배포한 뒤 아래 주소 하나만 바꾸세요.
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzC5_iPNtbURarZfsLFTU4SPWuW79BLjHNykH8OU9wiiiHCCYqogRHL4wbIuePy4XQuzA/exec';
+const VERSION = 'mediaphil-peer-v1';
+
+const groups = {
+  "1": [
+    "INJYINN HMWE",
+    "범시현",
+    "이서현",
+    "채지민",
+    "한은찬"
+  ],
+  "2": [
+    "VALIJONOVA ZULFIYABONU",
+    "JIN ENJING",
+    "박지민",
+    "송민재",
+    "최수현"
+  ],
+  "3": [
+    "WANG CHENGYUAN",
+    "PHYU ZIN THANT",
+    "강승구",
+    "서연우",
+    "안지민"
+  ],
+  "4": [
+    "DEMBEREL BADAMTSETSEG",
+    "WU YIZHI",
+    "김민희",
+    "이지희",
+    "황연준"
+  ],
+  "5": [
+    "MA RAN",
+    "강신재",
+    "서은빈",
+    "손예원",
+    "최문경"
+  ],
+  "6": [
+    "LIANG ZIER",
+    "JI XIN CI",
+    "박세은",
+    "신하은",
+    "이귀환"
+  ],
+  "7": [
+    "LIGAY ANGELINA",
+    "XU ZHIEN",
+    "남혜정",
+    "양예서",
+    "우영서"
+  ],
+  "8": [
+    "HSU MYAT HNIN",
+    "WANG SIJIA",
+    "김나현",
+    "김나희",
+    "최정윤"
+  ],
+  "9": [
+    "XU NUO",
+    "AIE MON",
+    "송지선",
+    "이혁진",
+    "정다혜"
+  ],
+  "10": [
+    "YANG SIYU",
+    "유지민",
+    "이희원",
+    "최규진",
+    "하시언"
+  ]
+};
+const ratings = {};
+
+const groupEl = document.getElementById('group');
+const nameEl = document.getElementById('name');
+const studentIdEl = document.getElementById('studentId');
+const peersEl = document.getElementById('peers');
+
+Object.keys(groups).forEach(g => {
+  const o=document.createElement('option'); o.value=g; o.textContent=`${g}조`; groupEl.appendChild(o);
+});
+
+groupEl.addEventListener('change', () => {
+  const g=groupEl.value;
+  nameEl.innerHTML='';
+  if(!g) {
+    nameEl.disabled=true;
+    nameEl.innerHTML='<option value="">먼저 조를 선택하세요</option>';
+    hideRatings(); return;
+  }
+  nameEl.disabled=false;
+  const first=document.createElement('option'); first.value=''; first.textContent='본인 이름을 선택하세요'; nameEl.appendChild(first);
+  groups[g].forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;nameEl.appendChild(o);});
+  hideRatings();
+});
+
+nameEl.addEventListener('change', renderPeers);
+
+function hideRatings(){
+  document.getElementById('ratingCard').style.display='none';
+  document.getElementById('submitCard').style.display='none';
+  peersEl.innerHTML='';
+  Object.keys(ratings).forEach(k=>delete ratings[k]);
+}
+
+function renderPeers(){
+  hideRatings();
+  const g=groupEl.value, me=nameEl.value;
+  if(!g || !me) return;
+  const peers=groups[g];
+  peers.forEach(name=>{
+    const box=document.createElement('div'); box.className='peer';
+    box.innerHTML=`<div class="peer-head"><div class="peer-name">${escapeHtml(name)}</div><div class="chosen" id="chosen-${safeId(name)}">미선택</div></div>
+      <div class="scores">${Array.from({length:11},(_,i)=>{
+        const v=(i*.5).toFixed(i%2?1:0);
+        return `<button type="button" class="score" data-name="${encodeURIComponent(name)}" data-score="${v}">${v}</button>`;
+      }).join('')}</div>
+      <div class="legend"><span>0 · 전혀 기여하지 않음</span><span>5 · 매우 크게 기여함</span></div>`;
+    peersEl.appendChild(box);
+  });
+  document.querySelectorAll('.score').forEach(b=>b.addEventListener('click',()=>{
+    const name=decodeURIComponent(b.dataset.name), score=Number(b.dataset.score);
+    ratings[name]=score;
+    b.parentElement.querySelectorAll('.score').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('chosen-'+safeId(name)).textContent=score.toFixed(1);
+  }));
+  document.getElementById('ratingCard').style.display='block';
+  document.getElementById('submitCard').style.display='block';
+}
+
+function safeId(s){return btoa(unescape(encodeURIComponent(s))).replace(/[^a-zA-Z0-9]/g,'');}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));}
+function showError(msg){const e=document.getElementById('error');e.textContent=msg;e.style.display='block';}
+function clearError(){document.getElementById('error').style.display='none';}
+
+async function submitEvaluation(){
+  clearError();
+  const g=groupEl.value, me=nameEl.value, sid=studentIdEl.value.trim();
+  if(!g || !me) return showError('조와 본인 이름을 선택해 주세요.');
+  if(!sid) return showError('학번을 입력해 주세요.');
+  const peers=groups[g];
+  const missing=peers.filter(n=>ratings[n]===undefined);
+  if(missing.length) return showError(`아직 평가하지 않은 조원이 있습니다: ${missing.join(', ')}`);
+  if(!SCRIPT_URL.startsWith('https://script.google.com/macros/s/')) {
+    return showError('교수자 설정이 아직 완료되지 않았습니다. SCRIPT_URL을 Apps Script 웹앱 주소로 바꿔 주세요.');
+  }
+
+  const payload={
+    evaluatorStudentId:sid,
+    evaluatorName:me,
+    group:Number(g),
+    ratings:peers.map(n=>({targetName:n, score:ratings[n]})),
+    version:VERSION,
+    pageUrl:location.href
+  };
+
+  const btn=document.getElementById('submitBtn');
+  btn.disabled=true; btn.textContent='제출 중...';
+  try {
+    // text/plain + no-cors: GitHub Pages → Apps Script 전송 시 가장 단순하고 안정적인 방식
+    await fetch(SCRIPT_URL,{
+      method:'POST',
+      mode:'no-cors',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify(payload)
+    });
+    document.getElementById('formArea').style.display='none';
+    document.getElementById('done').style.display='block';
+    window.scrollTo({top:0,behavior:'smooth'});
+  } catch(err) {
+    btn.disabled=false; btn.textContent='평가 제출';
+    showError('전송에 실패했습니다. 인터넷 연결을 확인한 뒤 다시 제출해 주세요.');
+  }
+}
+</script>
+</body>
+</html>
